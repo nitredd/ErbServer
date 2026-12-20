@@ -1,1 +1,1 @@
-A no-frills web framework
+A no-frills web server to host ERB files

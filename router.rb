@@ -4,7 +4,8 @@ module Router
     attr_accessor :route
   end
 
-  @route = Proc.new do |env|
+  # We use a lambda instead of a Proc so we can use "return" statements
+  @route = lambda do |env|
     req_path = env['REQUEST_PATH']
     case req_path
 
@@ -16,7 +17,7 @@ module Router
         return [200, {'content-type' => 'text/html'}, [content]]
       end
 
-    # Public static resources
+    # Public static resources, but can also be ERB
     when %r{\A/public/(.*)\z}
       content = File.read('public/' + $1)
       if $1.end_with?('.erb')
@@ -42,13 +43,13 @@ module Router
     else
         # An ERB file
         if req_path.end_with?('.erb')
-          content = File.read(req_path)
+          content = File.read('.' + req_path)
           content = ERB.new(content).result(binding)
           return [200, {'content-type' => 'text/html'}, [content]]
 
         # An ERB file, minus the file extension
-        elif File.exist?(req_path + '.erb')
-          content = File.read(req_path + '.erb')
+        elsif File.exist?('.' + req_path + '.erb')
+          content = File.read('.' + req_path + '.erb')
           content = ERB.new(content).result(binding)
           return [200, {'content-type' => 'text/html'}, [content]]
         else
